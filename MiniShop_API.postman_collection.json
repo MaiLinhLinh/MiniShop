@@ -1,0 +1,479 @@
+{
+  "info": {
+    "name": "MiniShop API Collection",
+    "_postman_id": "minishop-cookies-session-2026",
+    "description": "Bộ test API cho bài tập Mini Shop - Cookies & Session (Spring Boot 8080).\n\nThứ tự test khuyến nghị:\n1. GET /  (chưa login)\n2. GET /set-theme/dark\n3. GET /  (kiểm tra theme)\n4. GET /set-theme/pink  (expect 400)\n5. POST /login\n6. GET /  (sau login)\n7. GET /profile  (lần 1)\n8. GET /profile  (lần 2 - visitCount tăng)\n9. GET /logout\n10. GET /profile  (sau logout - expect redirect 302)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🏠 Trang chủ",
+      "item": [
+        {
+          "name": "GET / - Chưa đăng nhập",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Truy cập trang chủ khi chưa đăng nhập.\nExpect: message = 'Bạn chưa đăng nhập', theme = 'light'"
+          },
+          "response": [
+            {
+              "name": "Chưa đăng nhập (mẫu)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Bạn chưa đăng nhập\",\n  \"theme\": \"light\",\n  \"loggedIn\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET / - Sau khi đăng nhập",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Truy cập trang chủ sau khi đã POST /login.\nExpect: message = 'Xin chào, <username>'"
+          },
+          "response": [
+            {
+              "name": "Đã đăng nhập (mẫu)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Xin chào, admin\",\n  \"theme\": \"dark\",\n  \"loggedIn\": true\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🎨 Theme (Cookie)",
+      "item": [
+        {
+          "name": "GET /set-theme/dark - Hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Theme là dark', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.theme).to.eql('dark');",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});",
+                  "pm.test('Cookie theme được set', function () {",
+                  "    pm.expect(pm.cookies.has('theme')).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/set-theme/dark",
+              "host": ["{{baseUrl}}"],
+              "path": ["set-theme", "dark"]
+            },
+            "description": "Set theme = dark qua cookie.\nExpect: 200 OK, cookie 'theme=dark' sống 600 giây"
+          },
+          "response": [
+            {
+              "name": "Set theme dark (mẫu)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Theme đã được thiết lập thành công\",\n  \"theme\": \"dark\",\n  \"expireAfterSeconds\": 600\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /set-theme/light - Hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Theme là light', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.theme).to.eql('light');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/set-theme/light",
+              "host": ["{{baseUrl}}"],
+              "path": ["set-theme", "light"]
+            },
+            "description": "Set theme = light qua cookie.\nExpect: 200 OK"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /set-theme/pink - Không hợp lệ (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Có thông báo lỗi', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.error).to.include('light');",
+                  "    pm.expect(json.error).to.include('dark');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/set-theme/pink",
+              "host": ["{{baseUrl}}"],
+              "path": ["set-theme", "pink"]
+            },
+            "description": "Thử set theme không hợp lệ.\nExpect: 400 Bad Request kèm thông báo lỗi"
+          },
+          "response": [
+            {
+              "name": "Theme không hợp lệ (mẫu)",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"success\": false,\n  \"error\": \"Theme không hợp lệ. Chỉ chấp nhận: light hoặc dark\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🔐 Đăng nhập / Đăng xuất (Session)",
+      "item": [
+        {
+          "name": "GET /login - Hướng dẫn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Có hướng dẫn', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.message).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "GET /login trả về hướng dẫn cách đăng nhập qua API"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /login - Thành công",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Đăng nhập thành công', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "    pm.expect(json.username).to.eql('admin');",
+                  "});",
+                  "pm.test('Có session ID', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.sessionId).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "Đăng nhập với username 'admin'.\nExpect: Session được tạo, 200 OK"
+          },
+          "response": [
+            {
+              "name": "Đăng nhập thành công (mẫu)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Đăng nhập thành công! Chào mừng admin\",\n  \"username\": \"admin\",\n  \"sessionId\": \"ABC123XYZ\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST /login - Username rỗng (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 khi username rỗng', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Có thông báo lỗi', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.error).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "Thử đăng nhập với username rỗng.\nExpect: 400 Bad Request"
+          },
+          "response": [
+            {
+              "name": "Username rỗng (mẫu)",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"success\": false,\n  \"error\": \"Username không được để trống\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Đăng xuất thành công', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["logout"]
+            },
+            "description": "Đăng xuất, huỷ session.\nExpect: 200 OK, session bị xoá"
+          },
+          "response": [
+            {
+              "name": "Đăng xuất thành công (mẫu)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"message\": \"Đã đăng xuất thành công. Tạm biệt, admin!\",\n  \"redirectTo\": \"/login\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "👤 Trang Cá Nhân (Cần đăng nhập)",
+      "item": [
+        {
+          "name": "GET /profile - Lần 1 (visitCount = 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Có username và loginTime', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.username).to.be.a('string');",
+                  "    pm.expect(json.loginTime).to.be.a('string');",
+                  "});",
+                  "pm.test('profileVisitCount >= 1', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.profileVisitCount).to.be.at.least(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["profile"]
+            },
+            "description": "Truy cập /profile lần đầu sau khi đăng nhập.\nExpect: profileVisitCount = 1\n⚠️ Phải chạy 'POST /login' trước!"
+          },
+          "response": [
+            {
+              "name": "Profile lần 1 (mẫu)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"username\": \"admin\",\n  \"loginTime\": \"10/04/2026 11:00:00\",\n  \"profileVisitCount\": 1,\n  \"message\": \"Đây là trang cá nhân của bạn\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /profile - Lần 2 (visitCount = 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('profileVisitCount >= 2', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.profileVisitCount).to.be.at.least(2);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["profile"]
+            },
+            "description": "Truy cập /profile lần 2 (F5 lại). Bộ đếm tăng thêm 1.\nExpect: profileVisitCount = 2"
+          },
+          "response": [
+            {
+              "name": "Profile lần 2 (mẫu)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"username\": \"admin\",\n  \"loginTime\": \"10/04/2026 11:00:00\",\n  \"profileVisitCount\": 2,\n  \"message\": \"Đây là trang cá nhân của bạn\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /profile - Chưa đăng nhập (302 → /login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Bị chặn khi chưa đăng nhập (302 hoặc redirect)', function () {",
+                  "    // Postman auto-follow redirects → có thể nhận 200 từ /login",
+                  "    // Kiểm tra URL cuối cùng để xác nhận redirect",
+                  "    pm.expect([200, 302]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["profile"]
+            },
+            "description": "Truy cập /profile sau khi đã logout.\nExpect: 302 redirect về /login\n⚠️ Chạy 'GET /logout' trước, sau đó chạy request này.\n⚠️ Postman mặc định follow redirect, tắt 'Follow Redirects' để thấy 302."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -11,12 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/**
- * Quản lý theme bằng Cookie.
- * GET /set-theme/{theme}
- * - Chỉ chấp nhận "light" hoặc "dark"
- * - Cookie sống 10 phút (600 giây)
- */
+
 @RestController
 public class ThemeController {
 
@@ -34,9 +29,9 @@ public class ThemeController {
 
         // Tạo và ghi cookie
         Cookie cookie = new Cookie("theme", theme);
-        cookie.setMaxAge(600);      // 10 phút = 600 giây
-        cookie.setPath("/");        // áp dụng toàn bộ ứng dụng
-        cookie.setHttpOnly(true);   // bảo vệ, không cho JS đọc
+        cookie.setMaxAge(600);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
         response.addCookie(cookie);
 
         return ResponseEntity.ok(ApiResponse.of(

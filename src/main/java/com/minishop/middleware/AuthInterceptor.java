@@ -5,11 +5,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-/**
- * Interceptor kiểm tra đăng nhập qua session.
- * Áp dụng cho các route cần bảo vệ (ví dụ: /profile).
- * Nếu chưa đăng nhập → redirect 302 về /login.
- */
 public class AuthInterceptor implements HandlerInterceptor {
 
     @Override

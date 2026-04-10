@@ -6,11 +6,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Cấu hình Web MVC:
- * - Đăng ký AuthInterceptor cho route /profile
- * - CORS cho phép test từ Postman / frontend local
- */
+
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 

@@ -9,12 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/**
- * Trang cá nhân GET /profile
- * - Được bảo vệ bởi AuthInterceptor (xem WebConfig.java)
- * - Nếu chưa đăng nhập → AuthInterceptor redirect về /login tự động
- * - Mỗi lần truy cập tăng profileVisitCount trong session lên 1
- */
+
 @RestController
 public class ProfileController {
 

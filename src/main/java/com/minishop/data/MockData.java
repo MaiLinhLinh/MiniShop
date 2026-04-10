@@ -3,10 +3,7 @@ package com.minishop.data;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Mock data tĩnh thay thế database.
- * Chứa danh sách sản phẩm và user mẫu.
- */
+
 public class MockData {
 
     /** Danh sách sản phẩm mẫu */

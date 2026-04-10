@@ -12,11 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Arrays;
 import java.util.Map;
 
-/**
- * Trang chủ GET /
- * - Hiển thị trạng thái đăng nhập từ session
- * - Đọc theme từ cookie (mặc định "light")
- */
+
 @RestController
 public class HomeController {
 

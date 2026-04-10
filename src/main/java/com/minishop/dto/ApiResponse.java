@@ -3,10 +3,7 @@ package com.minishop.dto;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Response wrapper chung cho tất cả API.
- * Dùng Map để linh hoạt thêm fields tuỳ từng endpoint.
- */
+
 public class ApiResponse {
 
     /**
